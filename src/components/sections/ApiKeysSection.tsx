@@ -4,6 +4,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { SectionHeader } from "../FormControls";
 import { useConfigBackend } from "../../platform/backend";
+import { confirmDialog } from "../../lib/confirmDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -398,7 +399,7 @@ export function ApiKeysSection() {
   };
 
   const clearKey = async (name: string) => {
-    if (!confirm(`Delete key ${name}?`)) return;
+    if (!(await confirmDialog(`Delete key ${name}?`))) return;
     try {
       await backend.deleteKey(name);
       setEditing((p) => {

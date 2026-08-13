@@ -12,6 +12,7 @@ import type {
   PlanningDepth,
 } from "../../types";
 import { Field, Toggle, SelectField, NumberField, TextField, SectionHeader } from "../FormControls";
+import { confirmDialog } from "../../lib/confirmDialog";
 import {
   applyModePreset,
   applyProfilePreset,
@@ -51,7 +52,7 @@ export function GeneralSection({ prefs, onChange }: Props) {
   // cascaded fields, ask to confirm, and apply the full preset on OK. On
   // cancel we still flip `mode` — they explicitly picked it — just without
   // the cascade. Clearing the field (undefined) never cascades.
-  const onModeChange = (v: WorkflowMode | undefined) => {
+  const onModeChange = async (v: WorkflowMode | undefined) => {
     if (v === undefined) {
       set("mode", undefined);
       return;
@@ -61,7 +62,7 @@ export function GeneralSection({ prefs, onChange }: Props) {
       set("mode", v);
       return;
     }
-    const ok = window.confirm(buildCascadeMessage(`${v} mode`, diff));
+    const ok = await confirmDialog(buildCascadeMessage(`${v} mode`, diff));
     if (ok) {
       onChange(applyModePreset(prefs, v));
     } else {
@@ -70,7 +71,7 @@ export function GeneralSection({ prefs, onChange }: Props) {
   };
 
   // Same shape for `token_profile`.
-  const onProfileChange = (v: TokenProfile | undefined) => {
+  const onProfileChange = async (v: TokenProfile | undefined) => {
     if (v === undefined) {
       set("token_profile", undefined);
       return;
@@ -80,7 +81,7 @@ export function GeneralSection({ prefs, onChange }: Props) {
       set("token_profile", v);
       return;
     }
-    const ok = window.confirm(buildCascadeMessage(`${v} profile`, diff));
+    const ok = await confirmDialog(buildCascadeMessage(`${v} profile`, diff));
     if (ok) {
       onChange(applyProfilePreset(prefs, v));
     } else {

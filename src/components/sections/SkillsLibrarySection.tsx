@@ -15,6 +15,7 @@ import {
   btnDanger,
 } from "../../lib/uiClasses";
 import { useConfigBackend } from "../../platform/backend";
+import { confirmDialog } from "../../lib/confirmDialog";
 
 export interface SkillInfo {
   id: string;
@@ -118,7 +119,7 @@ export function SkillsLibrarySection({ projectPath }: Props) {
 
   const remove = async () => {
     if (!selected) return;
-    if (!confirm(`Delete skill "${selected.name}"? This removes the entire skill folder.`)) return;
+    if (!(await confirmDialog(`Delete skill "${selected.name}"? This removes the entire skill folder.`))) return;
     try {
       await backend.deleteSkill(selected.path);
       setSelectedId(null);

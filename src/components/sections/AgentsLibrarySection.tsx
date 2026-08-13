@@ -7,6 +7,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { SectionHeader } from "../FormControls";
 import { useConfigBackend } from "../../platform/backend";
+import { confirmDialog } from "../../lib/confirmDialog";
 import {
   btn,
   btnPrimary,
@@ -119,7 +120,7 @@ export function AgentsLibrarySection({ projectPath }: Props) {
 
   const remove = async () => {
     if (!selected) return;
-    if (!confirm(`Delete agent "${selected.name}"? This removes the .md file.`)) return;
+    if (!(await confirmDialog(`Delete agent "${selected.name}"? This removes the .md file.`))) return;
     try {
       await backend.deleteAgent(selected.path);
       setSelectedId(null);
