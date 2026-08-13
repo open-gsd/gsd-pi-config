@@ -32,7 +32,15 @@ export interface LoadedPresetMeta {
 interface LoadPresetModalProps {
   open: boolean;
   onClose: () => void;
-  onLoaded: (prefs: GSDPreferences, meta?: LoadedPresetMeta) => void;
+  /**
+   * Apply the preset. May be async; resolving `false` means the user declined
+   * (e.g. at the unsaved-changes prompt), in which case the modal stays open
+   * rather than closing out from under them.
+   */
+  onLoaded: (
+    prefs: GSDPreferences,
+    meta?: LoadedPresetMeta,
+  ) => void | boolean | Promise<void | boolean>;
 }
 
 export function LoadPresetModal({ open, onClose, onLoaded }: LoadPresetModalProps) {
@@ -87,12 +95,12 @@ export function LoadPresetModal({ open, onClose, onLoaded }: LoadPresetModalProp
     try {
       const text = await fetchPresetMarkdown(entry.path);
       const prefs = loadPreferencesFromText(text);
-      onLoaded(prefs, {
+      const applied = await onLoaded(prefs, {
         title: entry.title,
         slug: entry.slug,
         description: entry.description,
       });
-      onClose();
+      if (applied !== false) onClose();
     } catch (e) {
       setError(String(e));
     } finally {
@@ -105,8 +113,8 @@ export function LoadPresetModal({ open, onClose, onLoaded }: LoadPresetModalProp
     try {
       const loaded = await backend.importPresetDialog();
       if (loaded) {
-        onLoaded(loaded);
-        onClose();
+        const applied = await onLoaded(loaded);
+        if (applied !== false) onClose();
       }
     } catch (e) {
       setError(String(e));

@@ -19,7 +19,12 @@ import {
 interface ImportPreferencesModalProps {
   open: boolean;
   onClose: () => void;
-  onImport: (data: ImportedWorkspace) => void;
+  /**
+   * Apply the imported files. May be async; resolving `false` means the user
+   * declined (e.g. at the unsaved-changes prompt), in which case the modal
+   * stays open rather than closing out from under them.
+   */
+  onImport: (data: ImportedWorkspace) => void | boolean | Promise<void | boolean>;
   /** Cloud web: upload copy; desktop: browse on disk. */
   variant?: "web" | "desktop";
   /** When set, use native file dialogs instead of the browser picker. */
@@ -160,8 +165,8 @@ export function ImportPreferencesModal({
           payload.settingsFileName = settingsFile.name;
         }
       }
-      onImport(payload);
-      handleClose();
+      const applied = await onImport(payload);
+      if (applied !== false) handleClose();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {

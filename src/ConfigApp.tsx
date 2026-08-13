@@ -418,15 +418,17 @@ export function ConfigApp({ variant }: ConfigAppProps) {
     setSubmitOpen(true);
   }, [closeAllOverlays]);
 
+  // Returns false when the user declined, so the calling modal can stay open
+  // instead of closing out from under an unanswered confirmation.
   const applyLoadedPreset = async (
     loaded: GSDPreferences,
     meta?: { title?: string; slug?: string; description?: string },
-  ) => {
+  ): Promise<boolean> => {
     if (anyDirty) {
       const ok = await confirmDialog(
         "You have unsaved changes. Replace the current configuration with this preset?",
       );
-      if (!ok) return;
+      if (!ok) return false;
     }
     setPrefs(loaded);
     if (isWeb) {
@@ -452,16 +454,18 @@ export function ConfigApp({ variant }: ConfigAppProps) {
       });
     }
     setError("");
+    return true;
   };
 
-  const applyImportedWorkspace = async (data: ImportedWorkspace) => {
+  // Returns false when the user declined — see applyLoadedPreset.
+  const applyImportedWorkspace = async (data: ImportedWorkspace): Promise<boolean> => {
     if (anyDirty) {
       const ok = await confirmDialog(
         isWeb
           ? "You have unsaved changes. Replace the current editor session with imported files?"
           : "You have unsaved changes. Replace the current workspace with imported files?",
       );
-      if (!ok) return;
+      if (!ok) return false;
     }
     const nextPrefs = data.preferences ?? prefs;
     const nextModels = data.models ?? modelsDoc;
@@ -482,6 +486,7 @@ export function ConfigApp({ variant }: ConfigAppProps) {
       setFilePath(`Imported: ${names.join(", ")}`);
     }
     setError("");
+    return true;
   };
 
   const exportPreset = async () => {

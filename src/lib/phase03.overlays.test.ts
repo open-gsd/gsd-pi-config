@@ -131,7 +131,9 @@ describe("phase03 overlays OVL-01/02/03 source contracts", () => {
     // so `if (!confirm(...))` guards silently never fire.
     expect(src).toMatch(/\bconfirmDialog\s*\(/);
     expect(src).not.toMatch(/AlertDialog/);
-    // Guard against regressing to bare window.confirm / confirm( in this file.
-    expect(src).not.toMatch(/window\.confirm\s*\(/);
+    // Guard against regressing to a bare confirm() in this file. `\bconfirm\s*\(`
+    // does not match `confirmDialog(` (the next char is `D`, not `(` ), but it
+    // does match both `confirm(` and `window.confirm(`.
+    expect(src).not.toMatch(/\bconfirm\s*\(/);
   });
 });
