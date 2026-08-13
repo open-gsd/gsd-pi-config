@@ -1107,10 +1107,21 @@ interface TagInputProps {
   values: string[];
   onChange: (values: string[]) => void;
   placeholder?: string;
+  /** Optional autocomplete suggestions (native <datalist>), e.g. known MCP server names. */
+  suggestions?: string[];
 }
 
-export function TagInput({ values, onChange, placeholder }: TagInputProps) {
+export function TagInput({ values, onChange, placeholder, suggestions }: TagInputProps) {
   const [draft, setDraft] = useState("");
+  const datalistId = useId();
+  const hasSuggestions = !!suggestions && suggestions.length > 0;
+  const datalist = hasSuggestions ? (
+    <datalist id={datalistId}>
+      {suggestions.map((s) => (
+        <option key={s} value={s} />
+      ))}
+    </datalist>
+  ) : null;
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" && e.currentTarget.value.trim()) {
@@ -1160,7 +1171,9 @@ export function TagInput({ values, onChange, placeholder }: TagInputProps) {
           onKeyDown={handleKeyDown}
           placeholder={placeholder ?? "Type and press Enter"}
           className="w-full rounded-none"
+          list={hasSuggestions ? datalistId : undefined}
         />
+        {datalist}
       </div>
     );
   }
@@ -1189,7 +1202,9 @@ export function TagInput({ values, onChange, placeholder }: TagInputProps) {
         onKeyDown={handleKeyDown}
         placeholder={placeholder ?? "Type and press Enter"}
         className="w-full"
+        list={hasSuggestions ? datalistId : undefined}
       />
+      {datalist}
     </div>
   );
 }

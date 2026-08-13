@@ -1,9 +1,11 @@
 // GSD Pi Config - Claude Code MCP per-model filters
 // Copyright (c) 2026 Jeremy McSpadden <jeremy@fluxlabs.net>
 
+import { useEffect, useState } from "react";
 import type { ClaudeCodeMcpPerModelEntry, GSDPreferences } from "../../types";
 import { TextField, TagInput, SectionHeader } from "../FormControls";
 import { Button } from "@/components/ui/button";
+import { useConfigBackend } from "../../platform/backend";
 
 interface Props {
   prefs: GSDPreferences;
@@ -16,12 +18,14 @@ function McpModelCard({
   onUpdate,
   onRemove,
   onRenamePrefix,
+  serverSuggestions,
 }: {
   prefix: string;
   entry: ClaudeCodeMcpPerModelEntry;
   onUpdate: (e: ClaudeCodeMcpPerModelEntry) => void;
   onRemove: () => void;
   onRenamePrefix: (next: string) => void;
+  serverSuggestions: string[];
 }) {
   return (
     <div className="p-3 rounded-none bg-card border border-border mb-3">
@@ -53,6 +57,7 @@ function McpModelCard({
               })
             }
             placeholder="server-name"
+            suggestions={serverSuggestions}
           />
         </div>
         <div>
@@ -66,6 +71,7 @@ function McpModelCard({
               })
             }
             placeholder="server-name"
+            suggestions={serverSuggestions}
           />
         </div>
       </div>
@@ -74,8 +80,26 @@ function McpModelCard({
 }
 
 export function McpSection({ prefs, onChange }: Props) {
+  const backend = useConfigBackend();
   const perModel = prefs.claude_code_mcp?.per_model ?? {};
   const entries = Object.entries(perModel);
+  const [serverSuggestions, setServerSuggestions] = useState<string[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    backend
+      .listMcpServerNames()
+      .then((names) => {
+        if (!cancelled) setServerSuggestions(names);
+      })
+      .catch(() => {
+        // Suggestions are a nice-to-have; a failed lookup just leaves the
+        // inputs plain free-text, same as before this feature existed.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [backend]);
 
   const setPerModel = (next: Record<string, ClaudeCodeMcpPerModelEntry>) =>
     onChange({
@@ -95,7 +119,7 @@ export function McpSection({ prefs, onChange }: Props) {
     <div>
       <SectionHeader
         title="Claude MCP"
-        description="Per-model MCP server allow/block lists (model ID prefix → servers)."
+        description="Per-model MCP server allow/block lists (model ID prefix → servers). Suggestions are read from your registered servers in ~/.gsd/mcp.json."
       />
 
       <div className="flex items-center justify-between mt-2 mb-3">
@@ -120,6 +144,7 @@ export function McpSection({ prefs, onChange }: Props) {
           key={prefix}
           prefix={prefix}
           entry={entry}
+          serverSuggestions={serverSuggestions}
           onUpdate={(e) => setPerModel({ ...perModel, [prefix]: e })}
           onRenamePrefix={(newPrefix) => {
             if (!newPrefix || newPrefix === prefix) return;

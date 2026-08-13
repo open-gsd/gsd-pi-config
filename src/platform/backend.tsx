@@ -71,6 +71,9 @@ export interface ConfigBackend {
   exportEnvFile(names: string[]): Promise<string>;
   checkCliInstalled(binary: string): Promise<boolean>;
 
+  /** Registered MCP server names from ~/.gsd/mcp.json, for suggestion UI only. Empty on web. */
+  listMcpServerNames(): Promise<string[]>;
+
   pickProjectDirectory?(): Promise<string | null>;
 }
 

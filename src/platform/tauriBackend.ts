@@ -148,6 +148,10 @@ export const tauriBackend: ConfigBackend = {
     return invoke<boolean>("check_cli_installed", { binary });
   },
 
+  async listMcpServerNames(): Promise<string[]> {
+    return invoke<string[]>("list_mcp_server_names");
+  },
+
   async pickProjectDirectory(): Promise<string | null> {
     const selected = await open({
       directory: true,

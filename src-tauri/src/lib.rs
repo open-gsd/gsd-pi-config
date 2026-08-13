@@ -260,18 +260,26 @@ struct SkillInfo {
 fn skill_roots(project_path: Option<&str>) -> Vec<(PathBuf, &'static str)> {
     let mut roots: Vec<(PathBuf, &'static str)> = Vec::new();
 
-    // Global roots — both Claude and GSD conventions
+    // Global roots — both Claude and GSD conventions. `.gsd/agent/skills` is
+    // where the GSD Pi CLI itself actually installs and updates its skill
+    // library (confirmed: bundled skills and later additions carry different
+    // mtimes there), so it must be scanned alongside the older `.gsd/skills`
+    // convention or the library this section exists to manage stays invisible.
     if let Some(home) = dirs::home_dir() {
         roots.push((home.join(".claude").join("skills"), "global"));
         roots.push((home.join(".gsd").join("skills"), "global"));
+        roots.push((home.join(".gsd").join("agent").join("skills"), "global"));
     }
 
-    // Project roots (if a project is selected)
+    // Project roots (if a project is selected). The `.gsd/agent/skills`
+    // variant is included defensively to mirror the global convention —
+    // scanning a directory that doesn't exist is a no-op.
     if let Some(p) = project_path {
         if !p.is_empty() {
             let base = PathBuf::from(p);
             roots.push((base.join(".claude").join("skills"), "project"));
             roots.push((base.join(".gsd").join("skills"), "project"));
+            roots.push((base.join(".gsd").join("agent").join("skills"), "project"));
         }
     }
 
@@ -686,13 +694,23 @@ struct AgentInfo {
 
 fn agent_roots(project_path: Option<&str>) -> Vec<(PathBuf, &'static str)> {
     let mut roots: Vec<(PathBuf, &'static str)> = Vec::new();
+    // `.gsd/agent/agents` is where the GSD Pi CLI actually keeps its bundled
+    // subagent library (13 agents on the reference machine, confirmed present
+    // with the schema this scanner expects) — `.claude/agents` alone missed
+    // it entirely, including on a machine where `.claude/agents` doesn't
+    // exist at all. `.gsd/agents` is added alongside for the same reason
+    // skill_roots() covers both `.gsd/skills` and `.gsd/agent/skills`.
     if let Some(home) = dirs::home_dir() {
         roots.push((home.join(".claude").join("agents"), "global"));
+        roots.push((home.join(".gsd").join("agents"), "global"));
+        roots.push((home.join(".gsd").join("agent").join("agents"), "global"));
     }
     if let Some(p) = project_path {
         if !p.is_empty() {
             let base = PathBuf::from(p);
             roots.push((base.join(".claude").join("agents"), "project"));
+            roots.push((base.join(".gsd").join("agents"), "project"));
+            roots.push((base.join(".gsd").join("agent").join("agents"), "project"));
         }
     }
     roots
@@ -862,6 +880,29 @@ fn check_cli_installed(binary: String) -> Result<bool, String> {
     Ok(output.status.success())
 }
 
+/// Registered MCP server names from `~/.gsd/mcp.json`, for suggestion UI only
+/// (McpSection's allow/block lists). Not a config load — any failure (file
+/// missing, unreadable, malformed) yields an empty list rather than an error,
+/// since a missing suggestion source shouldn't block editing the section.
+#[tauri::command]
+fn list_mcp_server_names() -> Vec<String> {
+    let Some(home) = dirs::home_dir() else {
+        return Vec::new();
+    };
+    let path = home.join(".gsd").join("mcp.json");
+    let Ok(text) = fs::read_to_string(&path) else {
+        return Vec::new();
+    };
+    let Ok(value) = serde_json::from_str::<Value>(&text) else {
+        return Vec::new();
+    };
+    value
+        .get("mcpServers")
+        .and_then(|v| v.as_object())
+        .map(|m| m.keys().cloned().collect())
+        .unwrap_or_default()
+}
+
 // ─── Tests ──────────────────────────────────────────────────────────────────
 
 #[cfg(test)]
@@ -1007,6 +1048,7 @@ pub fn run() {
             list_key_statuses,
             export_env_file,
             check_cli_installed,
+            list_mcp_server_names,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

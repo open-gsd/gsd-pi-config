@@ -508,6 +508,10 @@ export const webBackend: ConfigBackend = {
     return false;
   },
 
+  async listMcpServerNames(): Promise<string[]> {
+    return [];
+  },
+
   async pickProjectDirectory(): Promise<string | null> {
     try {
       if ("showDirectoryPicker" in window) {
