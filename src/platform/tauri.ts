@@ -24,33 +24,26 @@ export async function tauriLoadAll(
   const preferences = await invoke<GSDPreferences>("load_preferences", args);
   const filePath = await invoke<string>("get_preferences_path", args);
 
-  let models: GSDModelsConfig = {};
-  let modelsMtime = 0;
-  try {
-    const snap = await invoke<{ value: GSDModelsConfig | null; mtime_ms: number }>(
-      "load_models",
-      args,
-    );
-    models = snap.value ?? {};
-    modelsMtime = snap.mtime_ms ?? 0;
-  } catch {
-    models = {};
-    modelsMtime = 0;
-  }
+  // No try/catch here on purpose. `load_json_at` already treats a *missing*
+  // file as success (empty object, mtime 0), so the only way these reject is a
+  // genuine failure — unreadable file or malformed JSON. Swallowing that and
+  // substituting `{}` used to present a real-but-broken config as empty, and
+  // the next Save then wrote that emptiness over the user's file. Let the
+  // error propagate so ConfigApp's loader surfaces it and leaves the document
+  // unloaded instead of silently replacing it.
+  const modelsSnap = await invoke<{
+    value: GSDModelsConfig | null;
+    mtime_ms: number;
+  }>("load_models", args);
+  const models: GSDModelsConfig = modelsSnap.value ?? {};
+  const modelsMtime = modelsSnap.mtime_ms ?? 0;
 
-  let settings: Record<string, unknown> = {};
-  let settingsMtime = 0;
-  try {
-    const snap = await invoke<{
-      value: Record<string, unknown> | null;
-      mtime_ms: number;
-    }>("load_settings", args);
-    settings = snap.value ?? {};
-    settingsMtime = snap.mtime_ms ?? 0;
-  } catch {
-    settings = {};
-    settingsMtime = 0;
-  }
+  const settingsSnap = await invoke<{
+    value: Record<string, unknown> | null;
+    mtime_ms: number;
+  }>("load_settings", args);
+  const settings: Record<string, unknown> = settingsSnap.value ?? {};
+  const settingsMtime = settingsSnap.mtime_ms ?? 0;
 
   return {
     preferences,

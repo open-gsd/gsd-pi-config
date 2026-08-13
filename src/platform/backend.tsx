@@ -34,11 +34,12 @@ export interface ConfigBackend {
     expectedMtimeMs: number,
     projectPath?: string,
   ): Promise<number>;
+  /** Returns the new on-disk mtime so the caller can refresh its baseline. */
   saveSettings(
     settings: Record<string, unknown>,
     expectedMtimeMs: number,
     projectPath?: string,
-  ): Promise<void>;
+  ): Promise<number>;
 
   importPresetDialog(): Promise<GSDPreferences | null>;
   exportPresetDialog(prefs: GSDPreferences): Promise<void>;

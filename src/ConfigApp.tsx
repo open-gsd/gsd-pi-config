@@ -340,13 +340,13 @@ export function ConfigApp({ variant }: ConfigAppProps) {
     // through cleanPrefs (would prune empty permission arrays etc.).
     if (isSettingsDirty) {
       try {
-        await backend.saveSettings(
+        const newMtime = await backend.saveSettings(
           settingsDoc,
           settingsMtime,
           activeProjectPath,
         );
         setOriginalSettings(JSON.stringify(settingsDoc));
-        setSettingsMtime(Date.now());
+        setSettingsMtime(newMtime);
       } catch (e) {
         const msg = String(e);
         if (msg.includes("STALE:")) {

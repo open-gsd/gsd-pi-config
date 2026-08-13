@@ -172,9 +172,10 @@ export const webBackend: ConfigBackend = {
     settings: Record<string, unknown>,
     _expectedMtimeMs: number,
     projectPath?: string,
-  ): Promise<void> {
+  ): Promise<number> {
     const scope: ScopeKind = projectPath ? "project" : "global";
     writeJson(docKey("settings", scope, projectPath), settings);
+    return Date.now();
   },
 
   async importPresetDialog(): Promise<GSDPreferences | null> {

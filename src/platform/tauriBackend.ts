@@ -47,8 +47,8 @@ export const tauriBackend: ConfigBackend = {
     settings: Record<string, unknown>,
     expectedMtimeMs: number,
     projectPath?: string,
-  ): Promise<void> {
-    await tauriSaveSettings(settings, expectedMtimeMs, projectPath);
+  ): Promise<number> {
+    return tauriSaveSettings(settings, expectedMtimeMs, projectPath);
   },
 
   async importPresetDialog(): Promise<GSDPreferences | null> {
