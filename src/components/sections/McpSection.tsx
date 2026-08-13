@@ -119,7 +119,11 @@ export function McpSection({ prefs, onChange }: Props) {
     <div>
       <SectionHeader
         title="Claude MCP"
-        description="Per-model MCP server allow/block lists (model ID prefix → servers). Suggestions are read from your registered servers in ~/.gsd/mcp.json."
+        description={
+          backend.isWeb()
+            ? "Per-model MCP server allow/block lists (model ID prefix → servers)."
+            : "Per-model MCP server allow/block lists (model ID prefix → servers). Suggestions are read from your registered servers in ~/.gsd/mcp.json."
+        }
       />
 
       <div className="flex items-center justify-between mt-2 mb-3">
