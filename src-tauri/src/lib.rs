@@ -590,15 +590,19 @@ fn delete_key(name: String) -> Result<(), String> {
 
 /// Masked preview of a stored secret: an ellipsis plus its last 4 characters.
 ///
+/// Values of 4 characters or fewer are hidden entirely (bare `…`) so a short
+/// secret is never echoed back in full — matching the web backend's
+/// `listKeyStatuses`.
+///
 /// Operates on `char`s rather than bytes — indexing a `String` by byte offset
 /// panics when the offset is not a UTF-8 character boundary, which is reachable
 /// here because key values are arbitrary user input.
 fn preview_suffix(value: &str) -> String {
-    let tail: String = {
-        let chars: Vec<char> = value.chars().collect();
-        let start = chars.len().saturating_sub(4);
-        chars[start..].iter().collect()
-    };
+    let chars: Vec<char> = value.chars().collect();
+    if chars.len() <= 4 {
+        return "…".to_string();
+    }
+    let tail: String = chars[chars.len() - 4..].iter().collect();
     format!("…{}", tail)
 }
 
@@ -900,9 +904,18 @@ mod tests {
         assert_eq!(preview_suffix("clé-café"), "…café");
         assert_eq!(preview_suffix("キー値テスト"), "…値テスト");
         assert_eq!(preview_suffix("token🔑"), "…ken🔑");
-        // Shorter than 4 characters: return everything, no panic.
-        assert_eq!(preview_suffix("é"), "…é");
+    }
+
+    #[test]
+    fn preview_suffix_hides_short_values_entirely() {
+        // <= 4 chars must never be echoed back in full, however few bytes or
+        // however many bytes per char.
         assert_eq!(preview_suffix(""), "…");
+        assert_eq!(preview_suffix("é"), "…");
+        assert_eq!(preview_suffix("abcd"), "…");
+        assert_eq!(preview_suffix("🔑🔑🔑🔑"), "…");
+        // 5 chars is the first length that reveals a suffix.
+        assert_eq!(preview_suffix("abcde"), "…bcde");
     }
 
     #[test]
