@@ -33,8 +33,8 @@ export function ParallelSection({ prefs, onChange, modelCatalog = [] }: Props) {
         <Toggle checked={par.enabled ?? false} onChange={(v) => setPar({ enabled: v })} />
       </Field>
 
-      <Field path="parallel.max_workers" value={par.max_workers} label="Max Workers" description="Maximum concurrent workers (1-32).">
-        <NumberField value={par.max_workers} onChange={(v) => setPar({ max_workers: v })} min={1} max={32} placeholder="2" />
+      <Field path="parallel.max_workers" value={par.max_workers} label="Max Workers" description="Maximum concurrent workers (1-4).">
+        <NumberField value={par.max_workers} onChange={(v) => setPar({ max_workers: v })} min={1} max={4} placeholder="2" />
       </Field>
 
       <Field path="parallel.budget_ceiling" label="Budget Ceiling ($)" description="Optional per-parallel-run budget.">

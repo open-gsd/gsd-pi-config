@@ -146,7 +146,7 @@ const registry = {
   // ─── Parallel ───────────────────────────────────────────────────────────
   "parallel.enabled": { section: "parallel", label: "Parallel Enabled", type: "bool" },
   "parallel.max_workers": { section: "parallel", label: "Max Workers", type: "number",
-    validator: numInRange(1, 32) },
+    validator: numInRange(1, 4) },
   "parallel.budget_ceiling": { section: "parallel", label: "Parallel Budget Ceiling", type: "number" },
   "parallel.merge_strategy": { section: "parallel", label: "Merge Strategy", type: "enum",
     validator: isEnum(["per-slice", "per-milestone"]) },
