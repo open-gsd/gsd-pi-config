@@ -52,7 +52,7 @@ interface Props {
   modelCatalog?: readonly ProviderCatalog[];
 }
 
-const THINKING_LEVELS: ThinkingLevel[] = ["off", "minimal", "low", "medium", "high", "xhigh"];
+const THINKING_LEVELS: ThinkingLevel[] = ["off", "minimal", "low", "medium", "high", "xhigh", "max"];
 const PERMISSION_MODES = ["default", "acceptEdits", "bypassPermissions", "plan", "auto"] as const;
 
 export function AgentSettingsSection({ value, onChange, modelCatalog = [] }: Props) {

@@ -1,7 +1,7 @@
 // GSD Pi Config - pi-coding-agent settings.json types (mirrors settings-manager.ts)
 // Copyright (c) 2026 Jeremy McSpadden <jeremy@fluxlabs.net>
 
-export type ThinkingLevel = "off" | "minimal" | "low" | "medium" | "high" | "xhigh";
+export type ThinkingLevel = "off" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
 export type TransportSetting = "sse" | "websocket" | "auto";
 export type SteeringMode = "all" | "one-at-a-time";
 export type AdaptiveTuiMode = "auto" | "chat" | "workflow" | "validation" | "debug" | "compact";
